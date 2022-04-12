@@ -7,4 +7,13 @@ $ git config commit.template .gitmessage
 ```
 
 ## Git pre-commit
-コミット時、
+[参考](https://github.com/public-jun/webserv/pull/13)
+
+コミット時、clang-formatに沿ってコーディングされているかチェックする。
+
+沿っていない場合、コミットに失敗する。
+修正後再びコミットする
+
+```bash
+$ git config core.hooksPath ./config
+```
