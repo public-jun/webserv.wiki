@@ -12,8 +12,9 @@ $ git config commit.template .gitmessage
 コミット時、clang-formatに沿ってコーディングされているかチェックする。
 
 沿っていない場合、コミットに失敗する。
-修正後再びコミットする
+修正後再びコミットする。
 
+リポジトリpull後、以下実行
 ```bash
 $ git config core.hooksPath ./config
 ```
