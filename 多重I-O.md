@@ -46,5 +46,63 @@ int FD_ISSET(int fd, fd_set *fdset);
 3. select()を呼び出す
 4. FD_ISSETでどのfdが変化したか調べて処理を分岐
 
+# 実装イメージ(echoサーバー)
+
+```c
+void echo_server() {
+  int acc, com;
+  fd_set readfds, readfds_save;
+  int i, n, maxfds, next_maxfds;
+
+  acc = tcp_acc_port(portno, ip_version);
+  if (acc < 0)
+    exit(-1);
+
+  FD_ZERO(&readfds_save);
+  FD_SET(acc, &readfds_save);
+  maxfds = next_maxfds = acc + 1;
+
+  while (1) {
+    readfds = readfds_save;
+    n = select(maxfds, &readfds, 0, 0, 0);
+    if (n <= 0) {
+      perror("select");
+      exit(1);
+    }
+
+    // サーバーが受付可能になった場合
+    if (FD_ISSET(acc, &readfds)) {
+      FD_CLR(acc, &readfds);
+      printf("[%d] accepting incoming connections (fd==%d) ...\n", getpid(),
+             acc);
+      if ((com = accept(acc, 0, 0)) < 0) {
+        perror("accept");
+        exit(-1);
+      }
+      FD_SET(com, &readfds_save);
+      if (com + 1 > maxfds) {
+        next_maxfds = com + 1;
+      }
+    }
+
+    for (i = 0; i < maxfds; i++) {
+      if (FD_ISSET(i, &readfds)) {
+	// 該当のfdからメッセージを読み込んで送信
+        if (echo_receive_request_and_send_reply_once(i) <= 0) {
+          printf("[%d] connection (fd==%d) closed.\n", getpid(), i);
+          close(i);
+          FD_CLR(i, &readfds_save);
+          if (maxfds == i + 1) {
+            next_maxfds = find_maxfds(&readfds_save);
+          }
+        }
+      }
+    }
+    maxfds = next_maxfds;
+  }
+}
+```
+http://www.coins.tsukuba.ac.jp/~syspro/2019/2019-06-12/echo-server-select.html
+
 # 参考記事
 https://www.infra.jp/programming/network_programming_3.html
