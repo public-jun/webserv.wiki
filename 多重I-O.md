@@ -46,7 +46,7 @@ int FD_ISSET(int fd, fd_set *fdset);
 3. select()を呼び出す
 4. FD_ISSETでどのfdが変化したか調べて処理を分岐
 
-# 実装イメージ(echoサーバー)
+# 実装イメージ
 - `acc`がサーバーのsocket
 - `readfds`に含まれるfdが読み込み可能になったら処理を進める
 
