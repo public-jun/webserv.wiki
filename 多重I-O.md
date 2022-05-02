@@ -51,58 +51,67 @@ int FD_ISSET(int fd, fd_set *fdset);
 - `readfds`に含まれるfdが読み込み可能になったら処理を進める
 
 ```c
-void echo_server() {
-  int acc, com;
+int main() {
+  int portno = 1111;
+  int maxfds, next_maxfds, acc, com;
   fd_set readfds, readfds_save;
-  int i, n, maxfds, next_maxfds;
 
-  acc = tcp_acc_port(portno, ip_version);
-  if (acc < 0)
-    exit(-1);
-
+  // サーバーソケット作成
+  acc = socket(AF_INET, SOCK_STREAM, 0);
   FD_ZERO(&readfds_save);
-  FD_SET(acc, &readfds_save);
+  FD_SET(acc, &readfds);
   maxfds = next_maxfds = acc + 1;
 
   while (1) {
     readfds = readfds_save;
-    n = select(maxfds, &readfds, 0, 0, 0);
-    if (n <= 0) {
-      perror("select");
-      exit(1);
-    }
+    switch (select(maxfds, &readfds, NULL, NULL, NULL)) {
+      // エラーの場合
+      case -1:
+        perror("select");
+        exit(1);
 
-    // サーバーが受付可能になった場合
-    if (FD_ISSET(acc, &readfds)) {
-      FD_CLR(acc, &readfds);
-      printf("[%d] accepting incoming connections (fd==%d) ...\n", getpid(),
-             acc);
-      if ((com = accept(acc, 0, 0)) < 0) {
-        perror("accept");
-        exit(-1);
-      }
-      FD_SET(com, &readfds_save);
-      if (com + 1 > maxfds) {
-        next_maxfds = com + 1;
-      }
-    }
+      // タイムアウトの場合
+      case 0:
+        break;
 
-    for (i = 0; i < maxfds; i++) {
-      if (FD_ISSET(i, &readfds)) {
-	// 該当のfdからメッセージを読み込んで送信
-        if (echo_receive_request_and_send_reply_once(i) <= 0) {
-          printf("[%d] connection (fd==%d) closed.\n", getpid(), i);
-          close(i);
-          FD_CLR(i, &readfds_save);
-          if (maxfds == i + 1) {
-            next_maxfds = find_maxfds(&readfds_save);
+        // 新規接続または接続済みソケットからの受信
+      default:
+
+        // 新規接続の場合
+        if (FD_ISSET(acc, &readfds)) {
+          // FD_CRR()?
+          // accept処理
+          if ((com = accept(acc, NULL, NULL)) < 0) {
+            perror("accept");
+            exit(1);
+          }
+
+          // 新しいソケットをreadfdsに追加
+          FD_SET(com, &readfds);
+
+          // maxfds更新
+          if (com + 1 > maxfds) {
+            next_maxfds = com + 1;
           }
         }
-      }
+
+        // 接続済みソケットからのデータ受信かチェック
+        for (int i = 0; i < maxfds; i++) {
+          if (FD_ISSET(i, &readfds)) {
+            // recvして色々処理してレスポンス返す
+
+            // maxfds更新
+            if (maxfds == i + 1) {
+              next_maxfds = find_maxfds(&readfds_save);
+            }
+          }
+        }
+        maxfds = next_maxfds;
     }
-    maxfds = next_maxfds;
   }
+  return 0;
 }
+
 ```
 http://www.coins.tsukuba.ac.jp/~syspro/2019/2019-06-12/echo-server-select.html
 
