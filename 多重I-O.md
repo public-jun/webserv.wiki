@@ -79,8 +79,6 @@ int main() {
 
         // 新規接続の場合
         if (FD_ISSET(acc, &readfds)) {
-          // FD_CRR()?
-          // accept処理
           if ((com = accept(acc, NULL, NULL)) < 0) {
             perror("accept");
             exit(1);
