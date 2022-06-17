@@ -7,6 +7,10 @@ Common Gateway Interface の略、通常のサイトは予め用意したHTMLを
 <p align="center">
   <img src="https://github.com/public-jun/figure/blob/main/cgi-image.drawio.png" />
 </p>
-1. ブラウザ(クライアント)が ウェブサーバーに要求をする。
+
+1. ブラウザ(クライアント)が ウェブサーバーに要求(リクエスト)をする。
+2. ウェブサーバーがCGIプログラムを起動する。
+3. CGIプログラムの実行結果をウェブサーバーが受け取る。
+4. ウェブサーバーが応答（レスポンス)をブラウザ(クライアント）に返す。
 
 # 実装手順
