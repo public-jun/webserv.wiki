@@ -22,3 +22,16 @@ CGIはウェブサーバーから**メタ変数**(環境変数)や**引数**、�
 ### GET
 
 ### POST
+
+# リクエスト
+
+# レスポンス
+CGIスクリプトは常に空ではないレスポンスを返す必要があります。特に定義されていない場合、
+CGIには4種類のレスポンスがあります。
+## Document Response
+
+## Local Redirect Response
+
+## Client Redirect Response
+
+## Client Redirect Response with Document
