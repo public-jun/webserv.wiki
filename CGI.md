@@ -16,22 +16,3 @@ Common Gateway Interface の略、通常のサイトは予め用意したHTMLを
 ## CGIプログラムの仕事
 CGIはウェブサーバーから**メタ変数**(環境変数)や**引数**、必要であれば標準入力からHTTPリクエストの**ボディ**を受け取ります。
 それらをもとにCGIプログラムは子プロセスで実行され、結果は標準出力されます。
-
-# 実装手順
-今回は**GET**と**POST**のメソッドを実装する必要がある。
-### GET
-
-### POST
-
-# リクエスト
-
-# レスポンス
-CGIスクリプトは常に空ではないレスポンスを返す必要があります。特に定義されていない場合、
-CGIには4種類のレスポンスがあります。
-## Document Response
-
-## Local Redirect Response
-
-## Client Redirect Response
-
-## Client Redirect Response with Document
